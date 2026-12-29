@@ -1,0 +1,84 @@
+name: Windows release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - name: Check version against tag
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -cne "v$version") { throw "Expected tag v$version" }
+      - run: npm ci
+      - run: npm test
+      - run: npm run electron:build
+      - name: Check Windows files and generate SHA-256
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $files = @("VibePlayer Setup $version.exe", "VibePlayer $version.exe")
+          $sums = foreach ($file in $files) {
+            $exe = Get-Item -LiteralPath "release/$file" -ErrorAction Stop
+            if ($exe.Length -eq 0) { throw "Empty file: $file" }
+            $hash = (Get-FileHash -LiteralPath $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            # Use the same filenames in the manifest and GitHub Releases.
+            $asset = $file.Replace(' ', '.')
+            Rename-Item -LiteralPath $exe.FullName -NewName $asset -ErrorAction Stop
+            "$hash  $asset"
+          }
+          $sums | Set-Content -Encoding ascii release/SHA256SUMS.txt
+          $sums
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-x64
+          path: |
+            release/VibePlayer*.exe
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: windows-x64
+          path: release
+      - name: Publish installer, portable and checksums
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.Substring(1)
+          $run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          $notes = "Windows x64 · NSIS и Portable. Файлы без цифровой подписи. SHA-256: SHA256SUMS.txt. [Сборка GitHub Actions]($run)."
+          $argsList = @('release','create',$tag,'--repo',$env:GITHUB_REPOSITORY,'--verify-tag','--title',"VibePlayer $version",'--notes',$notes)
+          if ($version.Contains('-')) { $argsList += '--prerelease' }
+          $argsList += @("release/VibePlayer.Setup.$version.exe", "release/VibePlayer.$version.exe", 'release/SHA256SUMS.txt')
+          gh @argsList
