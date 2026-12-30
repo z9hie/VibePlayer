@@ -39,6 +39,6 @@ export async function resolveAudioUrl(track: Track, refresh = false): Promise<st
   if (track.source !== 'youtube') return track.audio;
   if (!refresh && track.audio && (track.streamExpiresAt || 0) > Date.now() + 60_000) return track.audio;
   if (!window.vibe?.resolveTrack || !track.youtubeId) throw new Error('Найди этот трек заново, чтобы получить аудиопоток.');
-  const result = await window.vibe.resolveTrack(track.youtubeId);
+  const result = refresh ? await window.vibe.resolveTrack(track.youtubeId, true) : await window.vibe.resolveTrack(track.youtubeId);
   return result.streamUrl;
 }

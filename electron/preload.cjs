@@ -16,7 +16,7 @@ contextBridge.exposeInMainWorld('vibe', {
   searchTrack: (query) => ipcRenderer.invoke('search-track', query),
   searchTracks: (query, source) => ipcRenderer.invoke('search-tracks', query, source),
   cancelCatalog: () => ipcRenderer.invoke('cancel-catalog'),
-  resolveTrack: (videoId) => ipcRenderer.invoke('resolve-track', videoId),
+  resolveTrack: (videoId, refresh) => ipcRenderer.invoke('resolve-track', videoId, refresh === true),
   onExpanded: (callback) => {
     const listener = (_event, value) => callback(value);
     ipcRenderer.on('window:expanded', listener);

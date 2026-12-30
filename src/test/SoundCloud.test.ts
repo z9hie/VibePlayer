@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
@@ -32,10 +33,20 @@ describe('SoundCloud search', () => {
     const tracks = await service.searchTracks(query, 'soundcloud');
     expect(tracks[0].id).toBe(item.id);
     expect(execFile.mock.calls[0][1].at(-1)).toBe('scsearch12:rain & wind');
+    expect(execFile.mock.calls[0][1].slice(0, 3)).toEqual(['--no-plugin-dirs', '--plugin-dirs', path.resolve('electron/plugins')]);
     expect(await service.searchTracks(query, 'soundcloud')).toEqual(tracks);
     expect(execFile).toHaveBeenCalledOnce();
     expect(queryCatalog).toHaveBeenCalledOnce();
     service.dispose();
+  });
+
+  it('uses the bundled thumbnail plugin outside app.asar for SoundCloud only', async () => {
+    const execFile = vi.fn((_file, _args, _options, done) => done(null, '{"entries":[]}', ''));
+    const service = createTrackSearch({ isPackaged: true, resourcesPath: '/app/resources', existsSync: () => true, execFile });
+    await service.searchTracks('ocean', 'soundcloud');
+    await service.searchTracks('ocean', 'youtube');
+    expect(execFile.mock.calls[0][1]).toContain(path.join('/app/resources', 'plugins'));
+    expect(execFile.mock.calls[1][1]).not.toContain('--plugin-dirs');
   });
 
   it('reports SoundCloud rate limiting without a YouTube fallback', async () => {

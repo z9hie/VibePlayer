@@ -2,7 +2,7 @@ const { createHash } = require('node:crypto');
 const { readFile, rename, rm, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 
-// Pin the exact upstream Windows dependency used for VibePlayer 1.4.0.
+// Pin the exact upstream Windows dependency used for VibePlayer 1.4.x.
 const version = '2026.12.12';
 const expected = '4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6';
 const url = `https://github.com/yt-dlp/yt-dlp/releases/download/${version}/yt-dlp.exe`;

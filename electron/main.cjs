@@ -272,7 +272,7 @@ ipcMain.handle('cancel-catalog', (event) => {
   trackSearch.cancelCatalog();
 });
 
-ipcMain.handle('resolve-track', async (_event, videoId) => {
+ipcMain.handle('resolve-track', async (_event, videoId, refresh) => {
   assertTrackSender(_event);
-  return trackSearch.resolveTrack(videoId);
+  return trackSearch.resolveTrack(videoId, refresh === true);
 });

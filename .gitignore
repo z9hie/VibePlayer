@@ -10,6 +10,7 @@ release
 public/yt-dlp.exe
 public/yt-dlp-*.tmp
 electron/bin/
+__pycache__/
 .env.*
 *.pfx
 *.p12

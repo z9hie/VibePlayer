@@ -98,6 +98,8 @@ function Cover({ track, className = '' }: { track: Track; className?: string }) 
       {track.cover && !failed ? (
         <img
           src={track.cover}
+          decoding="async"
+          loading={className === 'track-cover' ? 'lazy' : 'eager'}
           alt=""
           draggable={false}
           referrerPolicy="no-referrer"
@@ -670,7 +672,7 @@ export default function App() {
                 <h2>{history.length ? 'Недавние запросы' : 'Попробуй найти'}</h2>
                 {!!history.length && <button onClick={() => { setHistory([]); setChoice(-1); }}>Очистить историю</button>}
               </div>}
-              <div className="track-list" key={idle ? 'idle' : view === 'search' ? query : activeTag} aria-busy={loading}>
+              <div className="track-list" key={idle ? 'idle' : view === 'search' ? 'search' : activeTag} aria-busy={loading}>
                 {view === 'search' && !!visibleOptions.length && (
                   <div id="search-hints" className={idle ? 'recent' : 'hints'}>
                     {visibleOptions.map((value, index) => (

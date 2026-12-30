@@ -7,7 +7,7 @@
 
   <p>
     <a href="https://vibecodrs.tech">Сайт</a> ·
-    <a href="https://vibecodrs.tech/download/VibePlayer%201.4.0.exe?build=125198ef6642">Скачать 1.4.0 для Windows</a> ·
+    <a href="https://vibecodrs.tech/download/VibePlayer%201.4.1.exe?build=01add7b2b504">Скачать 1.4.1 для Windows</a> ·
     <a href="https://github.com/z9hie/VibePlayer/issues">Сообщить об ошибке</a>
   </p>
 
@@ -39,7 +39,7 @@
 
 ## Скачать и запустить
 
-**[Скачать VibePlayer 1.4.0 Portable с сайта](https://vibecodrs.tech/download/VibePlayer%201.4.0.exe?build=125198ef6642)** · [Релизы на GitHub](https://github.com/z9hie/VibePlayer/releases)
+**[Скачать VibePlayer 1.4.1 Portable с сайта](https://vibecodrs.tech/download/VibePlayer%201.4.1.exe?build=01add7b2b504)** · [Релизы на GitHub](https://github.com/z9hie/VibePlayer/releases)
 
 ### Почему Windows показывает SmartScreen?
 
@@ -51,15 +51,15 @@
 
 Вы можете проверить [исходный код](src/), [сценарий сборки](.github/workflows/release.yml) и [журналы GitHub Actions](https://github.com/z9hie/VibePlayer/actions/workflows/release.yml). Для релизов по тегу GitHub Actions запускает тесты и собирает оба EXE. Эти проверки помогают установить происхождение файла, но не гарантируют его безопасность.
 
-**SHA-256 версии 1.4.0 Portable с сайта** (локальная сборка):
+**SHA-256 версии 1.4.1 Portable с сайта** (локальная сборка):
 
 ```text
-125198ef6642679798473768a16d9385c94ec2091909ed2f25e2ef03aaf1d869
+01add7b2b504f18fe39639c80f35cef0682dcb07dccaaf60f0a975caeb00a0b1
 ```
 
 Готовые сборки рассчитаны на **Windows 10 / 11, x64**. Node.js, npm и отдельная установка `yt-dlp` не нужны. Для поиска и воспроизведения требуется интернет.
 
-Проверьте файл командой `Get-FileHash '.\VibePlayer 1.4.0.exe' -Algorithm SHA256`. Указанная сумма относится к загрузке с сайта. Локальная сборка может отличаться из-за метаданных упаковки.
+Проверьте файл командой `Get-FileHash '.\VibePlayer 1.4.1.exe' -Algorithm SHA256`. Указанная сумма относится к загрузке с сайта. Локальная сборка может отличаться из-за метаданных упаковки.
 
 ### Первые шаги
 

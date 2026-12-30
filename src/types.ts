@@ -39,7 +39,7 @@ export interface VibeBridge {
   searchTrack: (query: string) => Promise<SearchTrackResult>;
   searchTracks: (query: string, source?: CatalogSource) => Promise<MusicSearchResult[]>;
   cancelCatalog?: () => Promise<void>;
-  resolveTrack: (videoId: string) => Promise<SearchTrackResult>;
+  resolveTrack: (videoId: string, refresh?: boolean) => Promise<SearchTrackResult>;
   onExpanded: (callback: (value: boolean) => void) => () => void;
 }
 

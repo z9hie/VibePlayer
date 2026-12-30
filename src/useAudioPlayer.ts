@@ -40,7 +40,8 @@ export function useAudioPlayer(track: Track, volume: number, muted: boolean, onE
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       if (attempt > 0) await new Promise((resolve) => window.setTimeout(resolve, 300 * attempt));
-      if (version !== generation.current || !desiredPlaying.current) {
+      if (version !== generation.current) return;
+      if (!desiredPlaying.current) {
         recovering.current = false;
         preparing.current = false;
         return;
@@ -48,7 +49,8 @@ export function useAudioPlayer(track: Track, volume: number, muted: boolean, onE
       try {
         const url = await resolveAudioUrl(track, true);
         if (!url) throw new Error('Для этого трека не удалось получить аудиопоток.');
-        if (version !== generation.current || !desiredPlaying.current) {
+        if (version !== generation.current) return;
+        if (!desiredPlaying.current) {
           recovering.current = false;
           preparing.current = false;
           return;
@@ -72,12 +74,14 @@ export function useAudioPlayer(track: Track, volume: number, muted: boolean, onE
         const expiration = Number(new URL(url).searchParams.get('expire')) * 1000;
         expiresAt.current = expiration > 0 ? expiration : Date.now() + 10 * 60_000;
         await audio.play();
+        if (version !== generation.current) return;
         ready.current = true;
         refresh.current = false;
         recovering.current = false;
         preparing.current = false;
         return;
       } catch (reason) {
+        if (version !== generation.current) return;
         lastError = reason;
         if (reason instanceof DOMException && reason.name === 'AbortError') {
           recovering.current = false;
@@ -156,7 +160,9 @@ export function useAudioPlayer(track: Track, volume: number, muted: boolean, onE
     ready.current = false;
     preparing.current = false;
     recovering.current = false;
-    refresh.current = youtubeNetwork > 0;
+    // Changing proxy already clears the main-process cache. Only bypass an
+    // embedded URL on this track; later catalog items can use the new cache.
+    refresh.current = youtubeNetwork > 0 && Boolean(track.audio);
     expiresAt.current = 0;
     audio.pause();
     audio.removeAttribute('src');

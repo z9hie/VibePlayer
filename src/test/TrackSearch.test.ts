@@ -57,6 +57,27 @@ describe('yt-dlp search service', () => {
     await expect(service.resolveTrack('../anything')).rejects.toThrow('Некорректный идентификатор');
   });
 
+  it('shares a lookup, reuses dated playback URLs and drops them on failure or network reset', async () => {
+    const url = `${metadata.url}?expire=${Math.floor(Date.now() / 1000) + 3600}`;
+    const { service, execFile } = createSearch(null, JSON.stringify({ ...metadata, url }));
+    await Promise.all([service.resolveTrack(metadata.id), service.resolveTrack(metadata.id)]);
+    expect((await service.resolveTrack(metadata.id)).streamUrl).toBe(url);
+    expect(execFile).toHaveBeenCalledTimes(1);
+    await service.resolveTrack(metadata.id, true);
+    expect(execFile).toHaveBeenCalledTimes(2);
+    service.resetNetwork();
+    await service.resolveTrack(metadata.id);
+    expect(execFile).toHaveBeenCalledTimes(3);
+    service.dispose();
+  });
+
+  it.each(['', '?expire=1', '?expire=invalid'])('does not reuse undated or expired streams: %s', async suffix => {
+    const { service, execFile } = createSearch(null, JSON.stringify({ ...metadata, url: metadata.url + suffix }));
+    await service.resolveTrack(metadata.id);
+    await service.resolveTrack(metadata.id);
+    expect(execFile).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
     [{ killed: true }, '', 'не ответил вовремя'],
     [{ code: 'ENOENT' }, '', 'Не удалось запустить'],

@@ -118,11 +118,19 @@ function createTrackSearch({ execFile = defaultExecFile, fetch: fetchMetadata = 
   const controllers = new Map();
   const metadataCache = new Map();
   const catalogCache = new Map();
+  const playbackCache = new Map();
+  let pendingPlayback;
   let pendingCatalog;
 
   function cancelCatalog() {
     pendingCatalog = undefined;
     controllers.get('catalog')?.abort();
+  }
+
+  function clearPlayback() {
+    pendingPlayback = undefined;
+    controllers.get('playback')?.abort();
+    playbackCache.clear();
   }
 
   async function loadCatalog(query, source) {
@@ -184,6 +192,11 @@ function createTrackSearch({ execFile = defaultExecFile, fetch: fetchMetadata = 
       const args = catalog
         ? ['--ignore-config', '--flat-playlist', '--dump-single-json', '--playlist-end', '12', input]
         : ['-j', '-f', AUDIO_FORMAT, '--no-playlist', ...(kind === 'search' ? ['--playlist-items', '1'] : []), input];
+      if (soundcloud) {
+        const plugins = options.isPackaged ? path.join(options.resourcesPath, 'plugins')
+          : path.resolve(options.projectRoot, 'electron', 'plugins');
+        args.unshift('--no-plugin-dirs', '--plugin-dirs', plugins);
+      }
       const proxy = options.proxyUrl?.();
       if (proxy) {
         if (!catalog) args.unshift('--ignore-config');
@@ -246,18 +259,38 @@ function createTrackSearch({ execFile = defaultExecFile, fetch: fetchMetadata = 
     resetNetwork() {
       cancelCatalog();
       controllers.get('search')?.abort();
-      controllers.get('playback')?.abort();
+      clearPlayback();
       catalogCache.clear();
       metadataCache.clear();
     },
-    async resolveTrack(videoId) {
+    async resolveTrack(videoId, refresh = false) {
       if (typeof videoId !== 'string' || !/^[\w-]{11}$/.test(videoId)) {
         throw new Error('Некорректный идентификатор трека. Выполни поиск ещё раз.');
       }
-      return extract(`https://www.youtube.com/watch?v=${videoId}`, 'playback');
+      if (!refresh && pendingPlayback?.videoId === videoId) return pendingPlayback.promise;
+      pendingPlayback = undefined;
+      controllers.get('playback')?.abort();
+      const cached = playbackCache.get(videoId);
+      if (!refresh && cached?.expires > Date.now() + 60_000) return cached.track;
+      playbackCache.delete(videoId);
+      const promise = extract(`https://www.youtube.com/watch?v=${videoId}`, 'playback');
+      pendingPlayback = { videoId, promise };
+      try {
+        const track = await promise;
+        const expires = Number(new URL(track.streamUrl).searchParams.get('expire')) * 1000;
+        // Reuse only explicitly dated URLs, in memory and on the same network.
+        if (pendingPlayback?.promise === promise && track.id === videoId && Number.isFinite(expires) && expires > Date.now() + 60_000) {
+          if (playbackCache.size >= 12) playbackCache.delete(playbackCache.keys().next().value);
+          playbackCache.set(videoId, { track, expires: Math.min(expires, Date.now() + 10 * 60_000) });
+        }
+        return track;
+      } finally {
+        if (pendingPlayback?.promise === promise) pendingPlayback = undefined;
+      }
     },
     dispose() {
       cancelCatalog();
+      clearPlayback();
       catalogCache.clear();
       for (const controller of controllers.values()) controller.abort();
       controllers.clear();

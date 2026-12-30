@@ -99,7 +99,9 @@ export function useCatalog(view: View, tag: string, expanded: boolean) {
       flush.current = null;
       void load();
     };
-    const timer = window.setTimeout(start, term && !immediate.current ? 240 : 0);
+    // SoundCloud spawns a process; avoid restarting it between slower keystrokes.
+    const delay = source === 'soundcloud' ? 380 : 180;
+    const timer = window.setTimeout(start, term && !immediate.current ? delay : 0);
     flush.current = start;
     immediate.current = false;
     return () => {

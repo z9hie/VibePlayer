@@ -67,7 +67,7 @@ describe('YouTube audio metadata', () => {
   it('allows explicit URL refresh after a playback error', async () => {
     window.vibe = createBridge();
     await resolveAudioUrl(mapYouTubeTrack(result), true);
-    expect(window.vibe.resolveTrack).toHaveBeenCalledWith(result.id);
+    expect(window.vibe.resolveTrack).toHaveBeenCalledWith(result.id, true);
   });
 
   it('keeps browser-only previews local to the demo catalog', async () => {

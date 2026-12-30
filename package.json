@@ -1,6 +1,6 @@
 {
   "name": "vibe-player",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "description": "VibePlayer — компактный музыкальный плеер для Windows с YouTube Music и SoundCloud",
   "author": "z9hie",
@@ -51,6 +51,7 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
+      "!electron/plugins/**/*",
       "!dist/yt-dlp.exe",
       "!electron/bin/**/*",
       "package.json",
@@ -58,6 +59,11 @@
       "build/icon.png"
     ],
     "extraResources": [
+      {
+        "from": "electron/plugins",
+        "to": "plugins",
+        "filter": ["**/*.py"]
+      },
       {
         "from": "public/yt-dlp.exe",
         "to": "yt-dlp.exe"
