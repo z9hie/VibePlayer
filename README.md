@@ -7,7 +7,7 @@
 
   <p>
     <a href="https://vibecodrs.tech">Сайт</a> ·
-    <a href="https://vibecodrs.tech/download/VibePlayer%201.4.2.exe?build=696a21f0e8e1">Скачать 1.4.2 для Windows</a> ·
+    <a href="https://vibecodrs.tech/download/VibePlayer%201.4.1.exe?build=3e256c3c1664">Скачать 1.4.1 для Windows</a> ·
     <a href="https://github.com/z9hie/VibePlayer/issues">Сообщить об ошибке</a>
   </p>
 
@@ -39,9 +39,9 @@
 
 ## Скачать и запустить
 
-**[Скачать VibePlayer 1.4.2 Portable с сайта](https://vibecodrs.tech/download/VibePlayer%201.4.2.exe?build=696a21f0e8e1)** · [Релизы на GitHub](https://github.com/z9hie/VibePlayer/releases)
+**[Скачать обновлённую VibePlayer 1.4.1 Portable с сайта](https://vibecodrs.tech/download/VibePlayer%201.4.1.exe?build=3e256c3c1664)** · [Релизы на GitHub](https://github.com/z9hie/VibePlayer/releases)
 
-В 1.4.2 исправлена ошибка «Не найден yt-dlp.exe» при повторном запуске Portable. Перед обновлением закройте старую версию через меню в трее.
+В обновлённой сборке 1.4.1 треки SoundCloud отображаются с обложкой, названием и исполнителем в интерфейсе VibePlayer. В неё также вошло исправление ошибки «Не найден yt-dlp.exe» при повторном запуске Portable. Перед обновлением закройте старую версию через меню в трее.
 
 ### Почему Windows показывает SmartScreen?
 
@@ -53,15 +53,15 @@
 
 Вы можете проверить [исходный код](src/), [сценарий сборки](.github/workflows/release.yml) и [журналы GitHub Actions](https://github.com/z9hie/VibePlayer/actions/workflows/release.yml). Для релизов по тегу GitHub Actions запускает тесты и собирает оба EXE. Эти проверки помогают установить происхождение файла, но не гарантируют его безопасность.
 
-**SHA-256 версии 1.4.2 Portable с сайта** (локальная сборка):
+**SHA-256 обновлённой версии 1.4.1 Portable с сайта** (локальная сборка):
 
 ```text
-696a21f0e8e18b8cf7adb9f26b21fbc58e5090680869f4b9d87eea6fa3805ab3
+3e256c3c166422311cdd9337c15c04dd566ed69ac76ff9857eff74968abb3010
 ```
 
 Готовые сборки рассчитаны на **Windows 10 / 11, x64**. Node.js, npm и отдельная установка `yt-dlp` не нужны. Для поиска и воспроизведения требуется интернет.
 
-Проверьте файл командой `Get-FileHash '.\VibePlayer 1.4.2.exe' -Algorithm SHA256`. Указанная сумма относится к загрузке с сайта. Локальная сборка может отличаться из-за метаданных упаковки.
+Проверьте файл командой `Get-FileHash '.\VibePlayer 1.4.1.exe' -Algorithm SHA256`. Указанная сумма относится к загрузке с сайта. Локальная сборка может отличаться из-за метаданных упаковки.
 
 ### Первые шаги
 

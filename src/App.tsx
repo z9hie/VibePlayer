@@ -538,17 +538,15 @@ export default function App() {
             </header>
 
             <section className="now-playing">
-              {soundcloud.url ? <div className="widget-space" /> : <>
               <Cover key={current.id} track={current} className="hero-cover" />
               <div className="now-copy" key={`info-${current.id}`}>
                 <span className="eyebrow">
                   {playing && <Visualizer playing={!buffering} accent={current.accent} />}
-                  {buffering ? 'ЗАГРУЗКА…' : playing ? 'СЕЙЧАС ИГРАЕТ' : 'ТВОЙ VIBE'}
+                  {soundcloud.url && !buffering ? 'SOUNDCLOUD' : buffering ? 'ЗАГРУЗКА…' : playing ? 'СЕЙЧАС ИГРАЕТ' : 'ТВОЙ VIBE'}
                 </span>
                 <h1 title={current.title}>{current.title}</h1>
                 {hasTrack ? <p title={current.artist}>{current.artist}</p> : <button className="find-music" onClick={() => selectView('search')}>Найти музыку <Search size={13} /></button>}
               </div>
-              </>}
               {hasTrack && <div className="song-actions">
               <button
                 className={`favorite-main ${isFavorite ? 'liked' : ''}`}
@@ -708,8 +706,8 @@ export default function App() {
         reload();
         notify(value ? 'Прокси включён' : 'Прокси отключён');
       }} />}
-      {soundcloud.url && <iframe key={soundcloud.key} ref={soundcloud.frame} className="soundcloud-widget"
-        hidden={!expanded} src={soundcloud.url} title={`SoundCloud — ${current.title}`}
+      {soundcloud.url && <iframe key={soundcloud.key} ref={soundcloud.frame} hidden tabIndex={-1}
+        src={soundcloud.url} title={`SoundCloud — ${current.title}`}
         allow="autoplay" sandbox="allow-scripts allow-same-origin" />}
       {!isElectron && !expanded && <div className="preview-hint">Нажми на островок, чтобы открыть плеер</div>}
     </main>

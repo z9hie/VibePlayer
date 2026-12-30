@@ -1,4 +1,4 @@
-// Windows: node scripts/portable-launch-check.cjs "release/VibePlayer 1.4.2.exe"
+// Windows: node scripts/portable-launch-check.cjs "release/VibePlayer 1.4.1.exe"
 // Run the packaged Electron runtime without opening windows or touching user data.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

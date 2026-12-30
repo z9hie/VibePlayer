@@ -139,13 +139,6 @@ h1, h2, p { margin: 0; }
 .proxy-controls button { font-weight: 600; padding: 11px; background: #ffffff10; flex: 1; }
 .proxy-controls button[type=submit] { background: var(--lime); color: #121417; }
 .now-playing { gap: 16px; padding: 7px 0 13px; }
-/* Keep the same frame mounted as the animated player folds into the island. */
-.soundcloud-widget {
-  position: absolute; z-index: 1; position-anchor: --soundcloud-slot;
-  top: anchor(top, 69px); left: anchor(left, max(30px, 50% - 200px));
-  width: anchor-size(width, min(353px, 100% - 107px)); height: 110px; border: 0; border-radius: 12px;
-}
-.widget-space { flex: 1; height: 110px; anchor-name: --soundcloud-slot; }
 .hero-cover { width: 90px; height: 90px; border-radius: 18px; box-shadow: 0 6px 16px #0003; }
 .now-copy { min-width: 0; flex: 1; }
 .eyebrow { font-size: 10px; line-height: 16px; font-weight: 650; letter-spacing: .13em; color: var(--accent); gap: 6px; }

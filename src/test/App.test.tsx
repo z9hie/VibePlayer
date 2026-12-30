@@ -154,6 +154,10 @@ describe('VibePlayer', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Rain/ }));
     expect(localStorage.getItem('vibe:catalog-source')).toBe('soundcloud');
     const frame = screen.getByTitle('SoundCloud — Rain') as HTMLIFrameElement;
+    expect(frame).not.toBeVisible();
+    expect(screen.getByRole('heading', { name: rain.title })).toBeVisible();
+    expect(document.querySelector('.now-playing .hero-cover img')).toHaveAttribute('src', rain.cover);
+    expect(document.querySelector('.now-playing .now-copy p')).toHaveTextContent(rain.author);
     expect(new URL(frame.src).searchParams.get('url')).toBe('https://api.soundcloud.com/tracks/123');
     const post = vi.spyOn(frame.contentWindow!, 'postMessage');
     const origin = 'https://w.soundcloud.com';
@@ -179,6 +183,7 @@ describe('VibePlayer', () => {
     fireEvent.click(screen.getByTitle('Играть'));
     emit('finish');
     expect(await screen.findByTitle('SoundCloud — Storm')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Storm' })).toBeVisible();
     expect(frame.isConnected).toBe(false);
     expect(window.vibe.resolveTrack).not.toHaveBeenCalled();
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
