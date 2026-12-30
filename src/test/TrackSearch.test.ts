@@ -16,6 +16,13 @@ function createSearch(error: object | null = null, stdout = JSON.stringify(metad
 }
 
 describe('yt-dlp search service', () => {
+  it('isolates portable launches and gives users recovery steps for missing resources', () => {
+    // electron-builder 25.1.8 omits the shared NSIS UNPACK_DIR_NAME only for true.
+    expect(require('../../package.json').build.portable.unpackDirName).toBe(true);
+    expect(() => resolveBinaryPath({ ...options, isPackaged: true, existsSync: () => false }))
+      .toThrow('Полностью закрой VibePlayer');
+  });
+
   it('rejects retired catalog requests before starting a search', async () => {
     const { service, execFile } = createSearch();
     await expect(service.searchTracks('rain', 'yandex')).rejects.toThrow('Неизвестный каталог');

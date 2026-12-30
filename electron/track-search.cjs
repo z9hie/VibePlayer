@@ -10,6 +10,9 @@ function resolveBinaryPath({ isPackaged, resourcesPath, projectRoot, existsSync 
     ? [path.join(resourcesPath, 'yt-dlp.exe')]
     : [path.join(projectRoot, 'public', 'yt-dlp.exe'), path.join(projectRoot, 'electron', 'bin', 'yt-dlp.exe')];
   const binary = candidates.find((candidate) => existsSync(candidate));
+  if (!binary && isPackaged) {
+    throw new Error('Не найден yt-dlp.exe. Полностью закрой VibePlayer через меню в трее и запусти снова. Если ошибка повторится, скачай плеер заново с vibecodrs.tech.');
+  }
   if (!binary) throw new Error('Не найден yt-dlp.exe. Помести его в public/ и пересобери приложение.');
   return binary;
 }
